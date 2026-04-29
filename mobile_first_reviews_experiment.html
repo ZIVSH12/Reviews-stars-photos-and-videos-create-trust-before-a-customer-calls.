@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Google Reviews Classroom Experiment</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --text: #111827;
+      --muted: #64748b;
+      --border: #e5e7eb;
+      --card: #ffffff;
+      --dark: #0f172a;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --blue-soft: #dbeafe;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --green-dark: #166534;
+      --shadow: 0 10px 28px rgba(15, 23, 42, .06);
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --tap: 48px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    button,
+    select {
+      font: inherit;
+      min-height: var(--tap);
+      border: 0;
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-weight: 800;
+    }
+
+    button { cursor: pointer; }
+
+    button:active { transform: scale(.98); }
+
+    select {
+      width: 100%;
+      border: 1px solid #d1d5db;
+      background: white;
+      color: var(--text);
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      color: white;
+      background: linear-gradient(135deg, var(--dark), var(--blue-dark));
+      padding: max(32px, env(safe-area-inset-top)) 18px 30px;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(255,255,255,.20), transparent 26%),
+        radial-gradient(circle at 84% 28%, rgba(96,165,250,.35), transparent 24%);
+      pointer-events: none;
+    }
+
+    .hero-inner,
+    .container {
+      width: min(100%, 1180px);
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      max-width: 100%;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.22);
+      padding: 9px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      line-height: 1.35;
+      font-weight: 800;
+      color: var(--blue-soft);
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      max-width: 920px;
+      margin: 0;
+      font-size: clamp(32px, 10vw, 68px);
+      line-height: 1.04;
+      letter-spacing: -.04em;
+    }
+
+    .subtitle {
+      max-width: 760px;
+      margin: 18px 0 0;
+      color: var(--blue-soft);
+      font-size: 16px;
+      line-height: 1.65;
+    }
+
+    .hero-buttons {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .btn-primary { background: white; color: var(--dark); }
+    .btn-blue { background: var(--blue); color: white; }
+    .btn-dark { background: var(--dark); color: white; }
+    .btn-light { background: #e5e7eb; color: var(--text); }
+
+    .container { padding: 18px 14px 48px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat,
+    .panel,
+    .company-card,
+    .map,
+    .conclusion {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .stat { padding: 14px; }
+
+    .stat small {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.25;
+      font-weight: 800;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 7px;
+      font-size: clamp(20px, 6vw, 28px);
+      line-height: 1.1;
+      word-break: break-word;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      padding: 14px;
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    }
+
+    .toolbar h2 {
+      margin: 0 0 5px;
+      font-size: 24px;
+      line-height: 1.15;
+    }
+
+    .toolbar p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .toolbar-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .company-card {
+      padding: 16px;
+      overflow: hidden;
+    }
+
+    .company-top {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .rank {
+      background: var(--dark);
+      color: white;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      margin-right: 7px;
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    .pin {
+      flex: 0 0 auto;
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+    }
+
+    .company-card h3 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.2;
+    }
+
+    .category {
+      color: var(--muted);
+      font-weight: 800;
+      margin: 7px 0 12px;
+      line-height: 1.35;
+    }
+
+    .stars {
+      color: #f59e0b;
+      letter-spacing: 1px;
+      font-size: 17px;
+      white-space: nowrap;
+    }
+
+    .review-line {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-weight: 800;
+      line-height: 1.45;
+    }
+
+    .review-line b { color: var(--text); }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .metric {
+      min-width: 0;
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 11px 8px;
+      text-align: center;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .metric small {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .info {
+      color: #475569;
+      line-height: 1.65;
+      font-size: 14px;
+    }
+
+    .open { color: var(--green); font-weight: 900; }
+
+    .quote {
+      background: #eff6ff;
+      border-radius: var(--radius-md);
+      padding: 13px;
+      color: #334155;
+      line-height: 1.55;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    .tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 13px;
+    }
+
+    .tag {
+      background: #f1f5f9;
+      color: #475569;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      line-height: 1.1;
+      font-weight: 900;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .map {
+      min-height: 320px;
+      background: #efe8d8;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .road1 {
+      position: absolute;
+      left: 23%;
+      top: -10%;
+      height: 130%;
+      width: 52px;
+      transform: rotate(6deg);
+      background: #bfdbfe;
+    }
+
+    .road2 {
+      position: absolute;
+      left: 29%;
+      top: -10%;
+      height: 130%;
+      width: 24px;
+      transform: rotate(6deg);
+      background: #60a5fa;
+    }
+
+    .road3 {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 48%;
+      height: 32px;
+      background: #d1d5db;
+    }
+
+    .map-title {
+      position: absolute;
+      right: 14px;
+      top: 14px;
+      background: rgba(15,23,42,.78);
+      color: white;
+      padding: 10px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .map-pin {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      background: var(--blue);
+      color: white;
+      border: 4px solid white;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      box-shadow: 0 12px 20px rgba(0,0,0,.18);
+    }
+
+    .map-caption {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      background: rgba(255,255,255,.94);
+      padding: 13px;
+      border-radius: var(--radius-md);
+      line-height: 1.35;
+    }
+
+    .map-caption b { display: block; }
+    .map-caption small { color: var(--muted); }
+
+    .conclusion {
+      padding: 18px;
+      margin-top: 14px;
+    }
+
+    .conclusion h2 {
+      margin: 12px 0 8px;
+      font-size: 24px;
+    }
+
+    .conclusion p {
+      color: #475569;
+      line-height: 1.65;
+      margin: 0;
+    }
+
+    .green-badge {
+      background: var(--green-soft);
+      color: var(--green-dark);
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .formula {
+      background: var(--dark);
+      color: white;
+      border-radius: 20px;
+      padding: 16px;
+      margin-top: 16px;
+      font-size: clamp(18px, 5vw, 22px);
+      line-height: 1.35;
+      font-weight: 900;
+    }
+
+    .results {
+      display: none;
+      padding: 18px;
+    }
+
+    .results h2 {
+      margin: 12px 0 8px;
+      font-size: clamp(26px, 7vw, 34px);
+      line-height: 1.15;
+    }
+
+    .results p {
+      color: #475569;
+      line-height: 1.65;
+    }
+
+    .result-row {
+      background: #f8fafc;
+      border-radius: 20px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .result-head {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      align-items: center;
+      line-height: 1.45;
+    }
+
+    .result-head small { color: var(--muted); }
+
+    .vote-count {
+      justify-self: start;
+      background: white;
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-weight: 900;
+    }
+
+    .bar-bg {
+      height: 16px;
+      background: white;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .bar {
+      height: 100%;
+      background: var(--blue);
+      border-radius: 999px;
+      width: 0;
+      transition: width .5s ease;
+    }
+
+    .lesson-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .lesson {
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      background: white;
+    }
+
+    .lesson h3 { margin: 0 0 8px; font-size: 18px; }
+
+    .lesson p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    @media (min-width: 520px) {
+      .hero { padding: 44px 24px 42px; }
+      .hero-buttons { grid-template-columns: repeat(3, auto); justify-content: start; }
+      .toolbar-actions { grid-template-columns: minmax(220px, 1fr) auto; }
+      .actions { grid-template-columns: repeat(3, 1fr); }
+      .result-head { grid-template-columns: 1fr auto; }
+      .vote-count { justify-self: end; }
+      .map { min-height: 390px; }
+    }
+
+    @media (min-width: 760px) {
+      .container { padding: 24px 24px 60px; }
+      .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+      .lesson-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .toolbar {
+        position: static;
+        border-radius: var(--radius-lg);
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        padding: 18px;
+        margin-bottom: 18px;
+      }
+      .toolbar h2 { font-size: 28px; }
+    }
+
+    @media (min-width: 1040px) {
+      .layout { grid-template-columns: minmax(0, 1fr) 390px; gap: 22px; }
+      aside { position: sticky; top: 18px; }
+      .map { min-height: 460px; }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      button { transition: transform .15s ease, box-shadow .15s ease, background .15s ease; }
+      button:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,0,0,.12); }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="badge">Classroom experiment: What makes people choose a business?</div>
+      <h1>Reviews, stars, photos, and videos create trust before a customer calls.</h1>
+      <p class="subtitle">This interactive site simulates local business search results. Students compare four companies, choose one, and then the class sees how online proof affects decisions.</p>
+      <div class="hero-buttons" aria-label="Experiment controls">
+        <button class="btn-primary" onclick="showVoting()">Voting mode</button>
+        <button class="btn-blue" onclick="showResults()">Show results</button>
+        <button class="btn-blue" onclick="simulateClassVotes()">Simulate class votes</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats" aria-label="Class vote summary">
+      <div class="stat"><small>Total class votes</small><strong id="totalVotes">0</strong></div>
+      <div class="stat"><small>Current leader</small><strong id="leader">BrightWash Pros</strong></div>
+      <div class="stat"><small>Highest trust score</small><strong id="topScore">241</strong></div>
+      <div class="stat"><small>Main idea</small><strong>Visual proof</strong></div>
+    </section>
+
+    <section class="layout">
+      <div>
+        <div class="panel toolbar">
+          <div>
+            <h2>Choose one company</h2>
+            <p>Ask each student: “Which business would you contact first?”</p>
+          </div>
+          <div class="toolbar-actions">
+            <select id="sortBy" onchange="renderCards()" aria-label="Sort companies">
+              <option value="trust">Sort by trust score</option>
+              <option value="rating">Sort by rating</option>
+              <option value="reviews">Sort by reviews</option>
+              <option value="visuals">Sort by photos/videos</option>
+            </select>
+            <button class="btn-light" onclick="resetVotes()">Reset</button>
+          </div>
+        </div>
+
+        <div id="cards" class="cards"></div>
+
+        <div id="results" class="panel results">
+          <div class="green-badge">Final class result</div>
+          <h2 id="winnerTitle">Most students chose: BrightWash Pros</h2>
+          <p id="resultIntro">Total votes: 0. The point is not that the best business always wins — it is that online proof strongly influences trust and customer decisions.</p>
+          <div id="resultRows"></div>
+          <div class="lesson-grid">
+            <div class="lesson"><h3>More reviews = less risk</h3><p>People feel safer when many past customers confirm the business is real and reliable.</p></div>
+            <div class="lesson"><h3>Higher rating = stronger first impression</h3><p>A high star rating quickly signals quality before the customer reads anything else.</p></div>
+            <div class="lesson"><h3>Photos and videos = visible proof</h3><p>Visual content helps customers imagine the result and believe the service can deliver.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <aside aria-label="Map and conclusion">
+        <div class="map">
+          <div class="road1"></div><div class="road2"></div><div class="road3"></div>
+          <div class="map-title">Open in maps</div>
+          <div class="map-pin" style="left:44%;top:22%;">A</div>
+          <div class="map-pin" style="left:68%;top:36%;">B</div>
+          <div class="map-pin" style="left:44%;top:52%;">C</div>
+          <div class="map-pin" style="left:68%;top:66%;">D</div>
+          <div class="map-caption"><b>Search Results Simulation</b><small>Businesses near your area</small></div>
+        </div>
+        <div class="conclusion">
+          <div class="green-badge">Presentation conclusion</div>
+          <h2>Main message</h2>
+          <p>Customers usually do not choose only by price or distance. They choose the business that feels safest. Reviews, stars, photos, and videos reduce doubt and make the service feel more trustworthy.</p>
+          <div class="formula">More proof → more trust → more customers</div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const companies = [
+      { id: "bright", name: "BrightWash Pros", category: "Pressure washing service", rating: 4.9, reviews: 214, photos: 86, videos: 12, years: "10+ years in business", status: "Open · Closes 7:30 PM", phone: "(806) 555-0188", distance: "2.1 mi", quote: "Before-and-after photos, short videos, and many detailed reviews make this business feel low risk.", strength: "Highest trust signal", mapLabel: "A", response: "Usually responds in 10 minutes" },
+      { id: "aaa", name: "AAA Surface Care", category: "Driveway cleaning", rating: 4.6, reviews: 53, photos: 24, videos: 2, years: "7+ years in business", status: "Open · Closes 6 PM", phone: "(806) 555-0241", distance: "1.8 mi", quote: "Good rating and some proof, but fewer reviews and fewer visuals than the leading option.", strength: "Good option", mapLabel: "B", response: "Usually responds in 1 hour" },
+      { id: "cleanline", name: "CleanLine Services", category: "Exterior cleaning", rating: 4.2, reviews: 31, photos: 11, videos: 1, years: "4+ years in business", status: "Open · Closes 5 PM", phone: "(806) 555-0112", distance: "2.9 mi", quote: "The business looks real, but there is not enough social proof to build strong confidence.", strength: "Average trust", mapLabel: "C", response: "Usually responds in 3 hours" },
+      { id: "basic", name: "Basic Wash Co.", category: "Pressure washing service", rating: 3.8, reviews: 9, photos: 2, videos: 0, years: "2+ years in business", status: "Open · Closes 4 PM", phone: "(806) 555-0164", distance: "1.2 mi", quote: "Almost no photos, no videos, and very few reviews. Customers have less evidence before choosing.", strength: "Weak trust signal", mapLabel: "D", response: "Usually responds next day" }
+    ];
+
+    let votes = { bright: 0, aaa: 0, cleanline: 0, basic: 0 };
+
+    function trustScore(company) {
+      const ratingScore = company.rating * 22;
+      const reviewScore = Math.min(company.reviews, 250) * 0.32;
+      const visualScore = Math.min(company.photos, 100) * 0.3 + company.videos * 3.2;
+      return Math.round(ratingScore + reviewScore + visualScore);
+    }
+
+    function stars(rating) {
+      const full = Math.round(rating);
+      return "★".repeat(full) + "☆".repeat(5 - full);
+    }
+
+    function sortedCompanies() {
+      const sortBy = document.getElementById("sortBy").value;
+      const list = [...companies];
+      if (sortBy === "rating") return list.sort((a, b) => b.rating - a.rating);
+      if (sortBy === "reviews") return list.sort((a, b) => b.reviews - a.reviews);
+      if (sortBy === "visuals") return list.sort((a, b) => (b.photos + b.videos * 5) - (a.photos + a.videos * 5));
+      return list.sort((a, b) => trustScore(b) - trustScore(a));
+    }
+
+    function renderCards() {
+      document.getElementById("results").style.display = "none";
+      document.getElementById("cards").style.display = "grid";
+      const cards = document.getElementById("cards");
+      cards.innerHTML = sortedCompanies().map((company, index) => `
+        <article class="company-card">
+          <div class="company-top">
+            <div>
+              <h3><span class="rank">${index + 1}</span>${company.name}</h3>
+              <div class="category">${company.category}</div>
+            </div>
+            <div class="pin">${company.mapLabel}</div>
+          </div>
+          <div class="review-line"><b>${company.rating}</b><span class="stars" aria-label="${company.rating} stars">${stars(company.rating)}</span><span>(${company.reviews} reviews)</span></div>
+          <div class="metrics">
+            <div class="metric"><strong>${company.reviews}</strong><small>Reviews</small></div>
+            <div class="metric"><strong>${company.photos}</strong><small>Photos</small></div>
+            <div class="metric"><strong>${company.videos}</strong><small>Videos</small></div>
+          </div>
+          <div class="info"><span class="open">${company.status.split(" · ")[0]}</span> · ${company.status.split(" · ")[1] || ""}<br>${company.years} · ${company.phone}<br>${company.response}</div>
+          <div class="quote">“${company.quote}”</div>
+          <div class="tags"><span class="tag">${company.distance}</span><span class="tag">${company.strength}</span><span class="tag">Trust score: ${trustScore(company)}</span></div>
+          <div class="actions"><button class="btn-light">Website</button><button class="btn-light">Directions</button><button class="btn-blue" onclick="voteFor('${company.id}')">Choose</button></div>
+        </article>
+      `).join("");
+      updateStats();
+    }
+
+    function voteFor(id) {
+      votes[id] += 1;
+      updateStats();
+    }
+
+    function totalVotes() {
+      return Object.values(votes).reduce((sum, value) => sum + value, 0);
+    }
+
+    function winner() {
+      return [...companies].sort((a, b) => votes[b.id] - votes[a.id] || trustScore(b) - trustScore(a))[0];
+    }
+
+    function updateStats() {
+      document.getElementById("totalVotes").textContent = totalVotes();
+      document.getElementById("leader").textContent = winner().name;
+      document.getElementById("topScore").textContent = Math.max(...companies.map(trustScore));
+    }
+
+    function showVoting() {
+      document.getElementById("cards").style.display = "grid";
+      document.getElementById("results").style.display = "none";
+      window.scrollTo({ top: document.querySelector(".stats").offsetTop, behavior: "smooth" });
+    }
+
+    function showResults() {
+      document.getElementById("cards").style.display = "none";
+      document.getElementById("results").style.display = "block";
+      const total = totalVotes();
+      const win = winner();
+      const ranked = [...companies].sort((a, b) => votes[b.id] - votes[a.id] || trustScore(b) - trustScore(a));
+      const max = Math.max(...Object.values(votes), 1);
+      document.getElementById("winnerTitle").textContent = `Most students chose: ${win.name}`;
+      document.getElementById("resultIntro").textContent = `Total votes: ${total}. The point is not that the best business always wins — it is that online proof strongly influences trust and customer decisions.`;
+      document.getElementById("resultRows").innerHTML = ranked.map((company, index) => {
+        const percent = total ? Math.round((votes[company.id] / total) * 100) : 0;
+        const width = (votes[company.id] / max) * 100;
+        return `
+          <div class="result-row">
+            <div class="result-head">
+              <div><b>${index + 1}. ${company.name}</b><br><small>${company.rating} stars · ${company.reviews} reviews · ${company.photos} photos · ${company.videos} videos</small></div>
+              <div class="vote-count">${votes[company.id]} votes · ${percent}%</div>
+            </div>
+            <div class="bar-bg"><div class="bar" style="width:${width}%"></div></div>
+          </div>
+        `;
+      }).join("");
+      updateStats();
+      window.scrollTo({ top: document.getElementById("results").offsetTop - 12, behavior: "smooth" });
+    }
+
+    function simulateClassVotes() {
+      votes = { bright: 17, aaa: 7, cleanline: 3, basic: 1 };
+      showResults();
+    }
+
+    function resetVotes() {
+      votes = { bright: 0, aaa: 0, cleanline: 0, basic: 0 };
+      renderCards();
+    }
+
+    renderCards();
+  </script>
+</body>
+</html>
